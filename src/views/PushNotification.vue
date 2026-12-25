@@ -7,8 +7,10 @@
             <v-card-text>
               <h5 class="ma-0">新增推播通知</h5>
               <v-select :items="options" placeholder="選擇對象" aria-label="選擇對象" v-model="draft.role" :disabled="locked" />
-              <v-text-field type="text" placeholder="Msg(zh)" aria-label="正體中文" v-model="draft.contents['zh-Hant']" :disabled="locked" />
-              <v-text-field type="text" placeholder="Msg(en)" aria-label="英文" v-model="draft.contents.en" :disabled="locked" />
+              <v-text-field hide-details="auto" label="正體中文標題（選填）" v-model="draft.titles['zh-Hant']" :disabled="locked" />
+              <v-text-field hide-details="auto" label="正體中文內文" placeholder="Msg(zh)" v-model="draft.contents['zh-Hant']" :disabled="locked" />
+              <v-text-field hide-details="auto" label="英文標題（選填）" v-model="draft.titles.en" :disabled="locked" />
+              <v-text-field hide-details="auto" label="英文內文" placeholder="Msg(en)" v-model="draft.contents.en" :disabled="locked" />
               <v-text-field type="text" placeholder="URI(optional)" aria-label="URI" v-model="draft.uri" :disabled="locked" />
               <v-btn ripple color="info" @click="prepare" :disabled="locked || !roles" :loading="busy">Send!</v-btn>
             </v-card-text>
@@ -26,7 +28,9 @@
             <p>活動：{{ confirmation.eventContext.event_id }} · 主辦名稱：{{ confirmation.eventContext.organizer_name }}</p>
             <p>角色：{{ confirmation.request.roles.join('、') }}</p>
             <div v-for="locale in locales" :key="locale">
-              <strong>{{ labels[locale] }}</strong><p class="push-content">{{ confirmation.request.contents[locale] }}</p>
+              <strong>{{ labels[locale] }}</strong>
+              <p v-if="confirmation.request.titles" class="push-content font-weight-bold">{{ confirmation.request.titles[locale] }}</p>
+              <p class="push-content">{{ confirmation.request.contents[locale] }}</p>
             </div>
             <p v-if="confirmation.request.uri">URI：{{ confirmation.request.uri }}</p>
           </v-card-text>
@@ -45,7 +49,7 @@ import { config as appConfig } from '../module/config'
 import apiClient from '../module/apiClient'
 import { buildMessageRequest, createGatewayClient, validatePushConfig, locales, validateRoles } from '../module/pushGateway'
 
-const emptyDraft = () => ({ role: '', contents: { en: '', 'zh-Hant': '' }, uri: '' })
+const emptyDraft = () => ({ role: '', titles: { en: '', 'zh-Hant': '' }, contents: { en: '', 'zh-Hant': '' }, uri: '' })
 
 export default {
   name: 'PushNotification',

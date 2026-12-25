@@ -3,11 +3,20 @@ import test from 'node:test'
 import { buildMessageRequest, validatePushConfig, validateEventContext, validateRoles, readSendResult, locales } from '../src/module/pushGateway.js'
 
 const contents = { en: 'Lunch', 'zh-Hant': '午餐' }
-const draft = { role: 'all', contents, uri: '' }
+const draft = { role: 'all', titles: { en: '', 'zh-Hant': '' }, contents, uri: '' }
 const request = buildMessageRequest(['audience', 'staff'], draft)
 const context = { event_id: 'test', organizer_name: 'Test organizer', send_until: '2027-01-01T00:00:00Z', publishing_enabled: true }
 const dispatches = request.roles.flatMap(role => locales.map(locale => ({ role, locale, topic: `opass-v1.test.${role}.${locale}`, fcm_message_id: 'projects/test/messages/example' })))
 const accepted = { push_id: '00000000-0000-4000-8000-000000000001', event_id: 'test', status: 'accepted', dispatches }
+
+test('titles are omitted together or supplied as a localized pair', () => {
+  const build = titles => buildMessageRequest(['staff'], { ...draft, titles })
+  assert.deepEqual(build({ en: ' ', 'zh-Hant': '' }), { roles: ['staff'], contents })
+  const titles = { en: 'Room change', 'zh-Hant': '議程換教室' }
+  assert.deepEqual(build(titles).titles, titles)
+  for (const en of ['', ' ', null, 'two\nlines', 'a'.repeat(1025)]) assert.throws(() => build({ ...titles, en }))
+  assert.throws(() => build({ ...titles, fr: 'extra' }))
+})
 
 test('concrete roles, English and Traditional Chinese bodies, optional HTTPS, Unicode length and forbidden routing', () => {
   assert.deepEqual(request, { roles: ['audience', 'staff'], contents })

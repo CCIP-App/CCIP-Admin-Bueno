@@ -220,6 +220,7 @@ try {
   const fillPush = async () => {
     await page.goto(url + '#/status')
     await page.locator('#Status').waitFor()
+    await page.locator('#Status').getByRole('tab', { name: 'attendee' }).waitFor()
     const beforeRoles = requests.filter(r => r.path === '/api/roles').length
     await page.goto(url + '#/push')
     await page.getByRole('heading', { name: '新增推播通知', exact: true }).waitFor()
@@ -227,10 +228,10 @@ try {
     await page.locator('#PushNotification .v-select .v-field').click()
     await page.getByRole('option', { name: '全體', exact: true }).click()
     await page.getByRole('listbox').waitFor({ state: 'hidden' })
-    await page.getByLabel('英文', { exact: true }).fill('Test push')
+    await page.getByLabel('英文內文', { exact: true }).fill('Test push')
     await page.getByPlaceholder('Msg(zh)').fill('測試推播')
     assert.equal(await page.locator('#PushNotification textarea').count(), 0)
-    assert.equal(await page.locator('#PushNotification').getByRole('textbox').count(), 3)
+    assert.equal(await page.locator('#PushNotification').getByRole('textbox').count(), 5)
     assert.equal(await page.locator('#PushNotification p').count(), 0)
     assert.equal(requests.filter(r => r.path === '/api/roles').length, beforeRoles + 1)
   }
@@ -243,8 +244,15 @@ try {
   for (const status of [200, 400, 401, 403, 429, 500, 502, 'lost', 'malformed']) {
     pushStatus = status
     await fillPush()
-    if (status === 200) await page.getByLabel('URI', { exact: true }).fill('https://example.com/first')
+    if (status === 200) {
+      await page.getByLabel('URI', { exact: true }).fill('https://example.com/first')
+      await page.getByLabel('正體中文標題（選填）').fill('議程異動')
+      await page.getByRole('button', { name: 'Send!', exact: true }).click()
+      await page.getByText('請同時填寫正體中文和英文標題，或將兩者留白。').waitFor()
+      await page.getByLabel('英文標題（選填）').fill('Schedule change')
+    }
     await confirmPush()
+    if (status === 200) assert.deepEqual(await page.getByRole('dialog').locator('.push-content').allTextContents(), ['Schedule change', 'Test push', '議程異動', '測試推播'])
     const before = pushes.length
     await page.getByRole('button', { name: '確認並送出', exact: true }).click()
     await page.locator('[role=status]').waitFor()
@@ -256,12 +264,12 @@ try {
     assert.deepEqual(pushes.at(-1), {
       roles: ['attendee'],
       contents: { en: 'Test push', 'zh-Hant': '測試推播' },
-      ...(status === 200 ? { uri: 'https://example.com/first' } : {})
+      ...(status === 200 ? { titles: { en: 'Schedule change', 'zh-Hant': '議程異動' }, uri: 'https://example.com/first' } : {})
     })
     const preventResend = [502, 'lost', 'malformed'].includes(status)
     assert.equal(await page.getByRole('button', { name: 'Send!', exact: true }).isDisabled(), preventResend)
     if (status === 200) {
-      for (const label of ['英文', '正體中文', 'URI']) assert.equal(await page.getByLabel(label, { exact: true }).inputValue(), '')
+      for (const label of ['英文內文', '正體中文內文', '英文標題（選填）', '正體中文標題（選填）', 'URI']) assert.equal(await page.getByLabel(label, { exact: true }).inputValue(), '')
       await page.screenshot({ path: join(tmpdir(), 'ccip-admin-push-accepted.png'), fullPage: true, animations: 'disabled' })
       await page.getByPlaceholder('Msg(en)').fill('Test push - next message')
       await page.getByPlaceholder('Msg(zh)').fill('測試推播第二則')
@@ -271,7 +279,7 @@ try {
       await page.getByRole('status').waitFor()
       assert.equal(pushes.length, before + 2, 'The next message can be sent without dismissing the result or reloading')
       assert.deepEqual(pushes.at(-1), { roles: ['attendee'], contents: { en: 'Test push - next message', 'zh-Hant': '測試推播第二則' } })
-      for (const label of ['英文', '正體中文', 'URI']) assert.equal(await page.getByLabel(label, { exact: true }).inputValue(), '')
+      for (const label of ['英文內文', '正體中文內文', '英文標題（選填）', '正體中文標題（選填）', 'URI']) assert.equal(await page.getByLabel(label, { exact: true }).inputValue(), '')
       await page.getByPlaceholder('Msg(en)').fill('Test push')
     }
     assert.equal(await page.getByRole('status').getByRole('button').count(), 1)

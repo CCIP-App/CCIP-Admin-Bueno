@@ -18,13 +18,21 @@ export function validateRoles (roles) {
 
 export function buildMessageRequest (roles, draft) {
   validateRoles(roles)
-  if (!exactKeys(draft, ['role', 'contents', 'uri']) || !exactKeys(draft.contents, locales)) throw new Error('推播欄位不符合契約。')
+  if (!exactKeys(draft, ['role', 'titles', 'contents', 'uri']) || !exactKeys(draft.titles, locales) || !exactKeys(draft.contents, locales)) throw new Error('推播欄位不符合契約。')
   const selected = draft.role === 'all' ? roles : roles.filter(role => role === draft.role)
   validateRoles(selected)
   if (locales.some(locale => !nonempty(draft.contents[locale]) || [...draft.contents[locale]].length > 1024)) {
-    throw new Error('英文及正體中文皆須填寫，每種最多 1024 個字元。')
+    throw new Error('請填寫英文和正體中文內文，每種最多 1024 個字元。')
   }
   const request = { roles: [...selected], contents: { ...draft.contents } }
+  const titles = Object.values(draft.titles)
+  if (titles.some(title => typeof title !== 'string')) throw new Error('標題須為文字。')
+  if (titles.some(nonempty)) {
+    if (!titles.every(nonempty)) throw new Error('請同時填寫正體中文和英文標題，或將兩者留白。')
+    // eslint-disable-next-line no-control-regex -- Match the Gateway single-line title contract.
+    if (titles.some(title => [...title].length > 1024 || /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/u.test(title))) throw new Error('標題限單行，每種語言最多 1024 個字元，不得含控制字元。')
+    request.titles = { ...draft.titles }
+  }
   if (typeof draft.uri !== 'string') throw new Error('連結須為 HTTPS URL。')
   if (draft.uri) {
     let url

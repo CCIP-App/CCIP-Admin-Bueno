@@ -49,6 +49,8 @@ The smoke check serves mocked runtime configuration and blocks real backend requ
 
 推播直接使用 [Gateway v1](https://github.com/CCIP-App/CCIP-Push-Gateway/blob/main/openapi.yaml)，角色清單由 CCIP-Server 提供。公告與推播為獨立操作。
 
+請填寫正體中文和英文內文。標題可兩種語言都留白，或同時填寫兩種語言。留白時只送本文，確認畫面上的主辦名稱僅供核對活動。使用自訂標題前須先更新 Gateway 至支援 `titles` 的版本。
+
 在 `config.json` 設定中央提供的 `gateway_url`（origin，不含 `/v1`）與 `gateway_key`；`event_id` 必須與 Gateway 授權的活動相符。
 
 本機受保護預覽：在受保護目錄建立 `admin-basic-password.txt`，設定目錄權限為 `0700`、密碼檔為 `0600`，然後執行：
