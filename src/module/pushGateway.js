@@ -66,8 +66,11 @@ export function validateEventContext (data, eventId) {
 
 const unknownSendResult = () => ({ kind: 'unknown', message: '結果未知，可能已有部分送出。請勿重送。' })
 const preDispatchErrors = {
-  400: '內容或請求格式不合法', 401: '活動 key 無效或已撤銷',
-  403: '來源不允許或活動已停發', 429: '超過活動發送頻率限制', 500: 'Gateway 設定或內容保存失敗'
+  400: '內容或請求格式不合法',
+  401: '活動 key 無效或已撤銷',
+  403: '來源不允許或活動已停發',
+  429: '超過活動發送頻率限制',
+  500: 'Gateway 設定或內容保存失敗'
 }
 
 export function readSendResult (response, eventId, request) {
@@ -100,7 +103,8 @@ export function readSendResult (response, eventId, request) {
   }
   if (remainingTopics.size) return unknownSendResult()
   return {
-    kind: allAccepted ? 'accepted' : 'incomplete', pushId: data.push_id,
+    kind: allAccepted ? 'accepted' : 'incomplete',
+    pushId: data.push_id,
     message: allAccepted
       ? '通知已送出。是否收到通知仍取決於使用者的裝置與通知設定。'
       : `已送出 ${counts.accepted} 項；失敗 ${counts.rejected} 項、未送出 ${counts.not_attempted} 項、結果不明 ${counts.unknown} 項。請勿重送。`
@@ -110,7 +114,10 @@ export function readSendResult (response, eventId, request) {
 export function createGatewayClient (pushConfig) {
   const { gateway_url: baseURL, gateway_key: key } = validatePushConfig(pushConfig)
   const client = axios.create({
-    baseURL, timeout: 60000, withCredentials: false, validateStatus: () => true,
+    baseURL,
+    timeout: 60000,
+    withCredentials: false,
+    validateStatus: () => true,
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }
   })
   return {

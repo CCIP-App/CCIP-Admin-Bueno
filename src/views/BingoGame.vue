@@ -123,8 +123,7 @@ export default {
         bingoLine.map(index => ({
           slug: this.shuffledBoothList[index].slug,
           isBonus: this.shuffledBoothList[index].isBonus
-        }))
-      )
+        })))
       const userDeliverers = this.stamps.map(deliverer => deliverer.deliverer)
       return lines.filter(line =>
         line.reduce(
@@ -135,8 +134,7 @@ export default {
             || stamp.isBonus)
           && pv,
           true
-        )
-      ).length
+        )).length
     }
   },
   methods: {

@@ -45,7 +45,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const directory = await mkdtemp(join(secrets, 'admin-build-'))
   const port = Number(process.env.OPASS_PREVIEW_PORT || 4173)
   await build({
-    mode: 'production', base: '/admin/', logLevel: 'warn',
+    mode: 'production',
+    base: '/admin/',
+    logLevel: 'warn',
     build: { outDir: directory, emptyOutDir: true }
   })
   const server = await startPreview({ directory, password, port })

@@ -254,7 +254,8 @@ try {
     if (status === 429) assert.match(result, /60 秒/)
     assert.equal(pushes.length, before + 1, 'No automatic retry')
     assert.deepEqual(pushes.at(-1), {
-      roles: ['attendee'], contents: { en: 'Test push', 'zh-Hant': '測試推播' },
+      roles: ['attendee'],
+      contents: { en: 'Test push', 'zh-Hant': '測試推播' },
       ...(status === 200 ? { uri: 'https://example.com/first' } : {})
     })
     const preventResend = [502, 'lost', 'malformed'].includes(status)
@@ -391,11 +392,14 @@ try {
   // The same build must use all eight updated settings after a reload.
   assert.equal(configRequests, 1, 'Settings are loaded once per page, not on navigation or sending')
   testConfig = {
-    username: 'X-Reloaded-Key', password: 'reloaded-server-test-only',
-    baseUrl: 'https://admin-reloaded.invalid/api/', event_id: 'reloaded',
+    username: 'X-Reloaded-Key',
+    password: 'reloaded-server-test-only',
+    baseUrl: 'https://admin-reloaded.invalid/api/',
+    event_id: 'reloaded',
     rewardConfig: 'https://admin-reloaded.invalid/reward-reloaded.json',
     bingoConfig: 'https://admin-reloaded.invalid/bingo-reloaded.json',
-    gateway_url: 'https://push-reloaded.invalid', gateway_key: 'reloaded-gateway-test-only'
+    gateway_url: 'https://push-reloaded.invalid',
+    gateway_key: 'reloaded-gateway-test-only'
   }
   eventContext = { ...eventContext, event_id: testConfig.event_id }
   pushStatus = 200

@@ -51,9 +51,15 @@ export default {
   name: 'PushNotification',
   data () {
     return {
-      locales, labels: { en: '英文', 'zh-Hant': '正體中文' },
-      roles: null, draft: emptyDraft(), busy: false,
-      confirming: false, confirmation: null, result: null, error: ''
+      locales,
+      labels: { en: '英文', 'zh-Hant': '正體中文' },
+      roles: null,
+      draft: emptyDraft(),
+      busy: false,
+      confirming: false,
+      confirmation: null,
+      result: null,
+      error: ''
     }
   },
   computed: {

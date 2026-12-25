@@ -20,51 +20,52 @@ export default {
   emits: ['update:modelValue'],
   data () {
     return {
-      items: [{
-        title: '控制板',
-        href: '/',
-        avatar: 'dashboard'
-      },
-      {
-        title: '查詢',
-        href: 'status',
-        avatar: 'search'
-      },
-      {
-        title: '所有報到（含午餐）',
-        href: 'checkin',
-        avatar: 'check'
-      },
-      // {
-      //   title: 'Lunch',
-      //   href: 'lunch',
-      //   avatar: 'check'
-      // },
-      {
-        title: '公告',
-        href: 'announcement',
-        avatar: 'announcement'
-      },
-      {
-        title: '推播',
-        href: 'push',
-        avatar: 'notifications'
-      },
-      // {
-      //   title: '知識王',
-      //   href: 'king',
-      //   avatar: 'extension'
-      // },
-      {
-        title: 'Bingo Game',
-        href: 'bingo',
-        avatar: 'extension'
-      },
-      {
-        title: 'Reward Game',
-        href: 'reward',
-        avatar: 'extension'
-      }
+      items: [
+        {
+          title: '控制板',
+          href: '/',
+          avatar: 'dashboard'
+        },
+        {
+          title: '查詢',
+          href: 'status',
+          avatar: 'search'
+        },
+        {
+          title: '所有報到（含午餐）',
+          href: 'checkin',
+          avatar: 'check'
+        },
+        // {
+        //   title: 'Lunch',
+        //   href: 'lunch',
+        //   avatar: 'check'
+        // },
+        {
+          title: '公告',
+          href: 'announcement',
+          avatar: 'announcement'
+        },
+        {
+          title: '推播',
+          href: 'push',
+          avatar: 'notifications'
+        },
+        // {
+        //   title: '知識王',
+        //   href: 'king',
+        //   avatar: 'extension'
+        // },
+        {
+          title: 'Bingo Game',
+          href: 'bingo',
+          avatar: 'extension'
+        },
+        {
+          title: 'Reward Game',
+          href: 'reward',
+          avatar: 'extension'
+        }
       ]
     }
   },

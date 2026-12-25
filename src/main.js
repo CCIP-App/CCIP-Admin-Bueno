@@ -7,7 +7,8 @@ async function start () {
   try {
     await loadConfig()
     const [{ default: router }, { default: Components }] = await Promise.all([
-      import('./router'), import('./components/_index')
+      import('./router'),
+      import('./components/_index')
     ])
     const app = createApp(App)
       .use(router)
